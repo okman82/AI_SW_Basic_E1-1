@@ -36,8 +36,11 @@ function applyTheme(theme) {
   }
 }
 
-// 페이지를 열었을 때, 저장된 테마가 있으면 그대로 적용
-const savedTheme = localStorage.getItem('theme') || 'light';
+// 페이지를 열었을 때 적용할 테마를 정한다
+// 1순위: localStorage에 사용자가 직접 고른 값이 있으면 그 값
+// 2순위: 저장된 값이 없으면, OS/브라우저의 "어두운 모드" 설정(prefers-color-scheme)을 따른다
+const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const savedTheme = localStorage.getItem('theme') || (systemPrefersDark ? 'dark' : 'light');
 applyTheme(savedTheme);
 
 // 이벤트: 버튼 클릭 → 상태 변경 → 저장 → 렌더링
@@ -53,8 +56,10 @@ themeToggleBtn.addEventListener('click', () => {
    2. 햄버거 메뉴 토글 (모바일 전용)
 ========================================================= */
 hamburgerBtn.addEventListener('click', () => {
-  hamburgerBtn.classList.toggle('active');
+  const isOpen = hamburgerBtn.classList.toggle('active');
   navMenu.classList.toggle('active');
+  // 스크린리더에게 "이 버튼이 지금 메뉴를 펼친 상태인지"를 알려준다
+  hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
 });
 
 // 메뉴의 링크를 클릭하면 메뉴를 자동으로 닫아준다 (모바일 UX)
@@ -62,6 +67,7 @@ navLinks.forEach((link) => {
   link.addEventListener('click', () => {
     hamburgerBtn.classList.remove('active');
     navMenu.classList.remove('active');
+    hamburgerBtn.setAttribute('aria-expanded', 'false');
   });
 });
 
@@ -184,6 +190,10 @@ contactForm.addEventListener('submit', async (event) => {
 
   if (!isFormValid) {
     formSuccess.textContent = '';
+    // 접근성: 위에서부터 검사한 순서대로, 처음 걸린 오류 필드로 포커스를 옮겨준다
+    if (!isNameValid) nameInput.focus();
+    else if (!isEmailValid) emailInput.focus();
+    else if (!isMessageValid) messageInput.focus();
     return;
   }
 

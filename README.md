@@ -31,6 +31,13 @@ mission1-1_new/
 └── .gitignore
 ```
 
+> **왜 `app.js` 한 파일이 아니라 `main.js` / `github.js`로 나눴나요?**
+> 미션 가이드에 흔히 예시로 등장하는 진입 파일명은 `app.js`이지만, 이 프로젝트는 "역할이 다른 코드는 파일도 나눈다"는 원칙으로 두 파일로 분리했습니다.
+> - `js/main.js` — 다크모드, 햄버거 메뉴, 스크롤 UI, 폼 검증/전송처럼 **페이지 전반의 UI 동작**
+> - `js/github.js` — GitHub REST API 호출과 그 결과를 렌더링하는 **Projects 섹션 전용 로직**
+>
+> 하나의 `app.js`에 전부 몰아넣는 대신 이렇게 나누면, 파일만 보고도 "이 코드가 무엇을 담당하는지" 바로 알 수 있고, 나중에 기능이 늘어나도 서로 다른 파일을 건드리게 되어 충돌이 줄어듭니다. `index.html`에서는 두 파일을 순서대로 `<script defer src="js/main.js"></script>`, `<script defer src="js/github.js"></script>`로 각각 불러옵니다.
+
 ## 주요 기능
 
 - 반응형 레이아웃 (모바일 / 태블릿 768px / 데스크톱 1024px)
@@ -617,12 +624,18 @@ Formspree로 실제 전송하며, 전송 중에는 버튼을 비활성화해 중
 
 ### 4. `js/github.js` — GitHub API 연동
 
-**(1) 상태 정의**
+**(1) 상태 정의 — 하나의 `state` 객체로 통합**
 
 ```js
-let repos = [];            // API로 받은 저장소 전체
-let activeLanguage = 'all'; // 현재 선택된 언어 필터
+const state = {
+  repos: [],            // API로 받은 저장소 전체
+  activeLanguage: 'all', // 현재 선택된 언어 필터
+};
 ```
+
+변수 두 개(`repos`, `activeLanguage`)를 따로 두지 않고 `state`라는 객체 하나에 묶어뒀습니다.
+이렇게 하면 "지금 이 화면의 상태가 뭐지?"를 알고 싶을 때 `state` 하나만 보면 되고,
+값을 바꾸는 곳도 전부 `state.xxx = ...` 형태로 통일되어 변경 지점을 추적하기 쉬워집니다.
 
 **(2) 상태별 렌더링 함수 (로딩 / 성공 / 에러 / 빈 상태)**
 
@@ -634,8 +647,8 @@ function renderProjectList(list) {
   if (list.length === 0) { renderEmpty(); return; }
   const cardsHtml = list.map(({ name, description, html_url, stargazers_count, language }) => `
     <article class="project-card">
-      <h3>${name}</h3>
-      <p>${description ? description : '설명이 없는 프로젝트입니다.'}</p>
+      <h3>${escapeHtml(name)}</h3>
+      <p>${description ? escapeHtml(description) : '설명이 없는 프로젝트입니다.'}</p>
       ...
     </article>
   `).join('');
@@ -646,6 +659,25 @@ function renderProjectList(list) {
 `map`으로 저장소 객체 배열을 카드 HTML 문자열 배열로 바꾸고, `join('')`으로 하나의 문자열로
 합쳐서 `innerHTML`에 한 번에 넣습니다. (`map`/구조분해 할당/템플릿 리터럴 자세한 설명은 4단계 참고)
 
+**왜 `name`, `description`을 그냥 넣지 않고 `escapeHtml()`을 거칠까요?**
+`name`, `description`은 내 코드가 아니라 **GitHub API가 돌려준 값**입니다. 저장소 이름이나
+설명은 (이론상) 누구든 자유롭게 지을 수 있는 텍스트라서, 만약 그 안에 `<script>...</script>`
+같은 HTML 태그가 들어있는데 이를 그대로 `innerHTML`에 넣으면 그 태그가 "진짜 HTML"로
+해석되어 실행될 수 있습니다(이런 공격을 **XSS, 크로스사이트 스크립팅**이라고 합니다).
+`escapeHtml()`은 `<`, `>` 같은 특수문자를 `&lt;`, `&gt;`처럼 "글자 그대로 보이는" 형태로
+바꿔서, 외부에서 받아온 값은 항상 순수한 텍스트로만 표시되도록 막아주는 안전장치입니다.
+
+```js
+function escapeHtml(value) {
+  const div = document.createElement('div');
+  div.textContent = String(value ?? ''); // 텍스트로 "만" 넣고
+  return div.innerHTML;                  // 그 결과를 HTML 문자열로 꺼낸다 (특수문자가 이스케이프됨)
+}
+```
+
+원칙: **내가 직접 쓴 고정 텍스트는 그대로 둬도 되지만, 외부(API, 사용자 입력 등)에서 받아온
+값을 `innerHTML`에 넣을 때는 항상 한 번 이스케이프를 거친다.**
+
 **(3) API 호출 (fetch + async/await + try/catch)** — 자세한 설명은 4단계 "택배 비유" 참고
 
 ```js
@@ -655,9 +687,9 @@ async function loadRepos() {
     const response = await fetch(GITHUB_API_URL);
     if (!response.ok) throw new Error(`GitHub API 오류: ${response.status}`); // 403 등
     const data = await response.json();
-    repos = data;
-    renderFilterBar(repos);
-    renderProjectList(repos);                         // 2) 성공/빈 상태
+    state.repos = data;
+    renderFilterBar(state.repos);
+    renderProjectList(state.repos);                    // 2) 성공/빈 상태
   } catch (error) {
     renderError();                                     // 3) 에러 상태 (+ 다시 시도 버튼)
   }
@@ -669,26 +701,39 @@ loadRepos();
 실패와 동일하게 `catch`에서 처리되도록 통일했습니다. 에러 화면의 "다시 시도" 버튼은 클릭
 시 `loadRepos()`를 다시 호출합니다.
 
-**(4) 언어 필터 (보너스, `filter` 활용)**
+**(4) 언어 필터 (보너스, `filter` 활용 + 이벤트 위임)**
 
 ```js
 const languages = list.map((repo) => repo.language).filter((lang) => lang !== null);
 const uniqueLanguages = [...new Set(languages)]; // 중복 제거
 
-filterButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    activeLanguage = button.dataset.lang;                 // 상태 변경
-    const filtered = activeLanguage === 'all'
-      ? repos
-      : repos.filter((repo) => repo.language === activeLanguage); // 필터링
-    renderProjectList(filtered);                           // 화면 업데이트
-  });
+// 버튼 하나하나가 아니라, 부모(filterBar)에 리스너를 "딱 한 번만" 건다 (이벤트 위임)
+filterBar.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return; // 버튼이 아닌 곳을 클릭했으면 무시
+
+  state.activeLanguage = button.dataset.lang;                 // 상태 변경
+  const filtered = state.activeLanguage === 'all'
+    ? state.repos
+    : state.repos.filter((repo) => repo.language === state.activeLanguage); // 필터링
+  renderProjectList(filtered);                                 // 화면 업데이트
 });
 ```
 
 **쉬운 설명:** `new Set(배열)`은 "중복을 자동으로 제거해주는 특수한 상자"입니다.
 `[...Set객체]`처럼 `...`(스프레드 연산자)를 앞에 붙이면 다시 평범한 배열로 꺼낼 수 있습니다.
 `button.dataset.lang`은 HTML의 `data-lang="JavaScript"` 속성값을 JS에서 읽는 방법입니다.
+
+**왜 버튼마다 `addEventListener`를 걸지 않고 부모(`filterBar`)에 하나만 걸까요? (이벤트 위임)**
+언어 필터 버튼들은 `renderFilterBar()`가 실행될 때마다 `innerHTML`로 통째로 다시 만들어집니다.
+만약 각 버튼에 개별적으로 `addEventListener`를 걸어두면, 다시 그려질 때마다 "새 버튼 + 새
+리스너"가 반복해서 쌓일 위험이 있고 관리도 번거롭습니다. 대신 버튼들을 감싸는 부모 요소
+(`filterBar`)에 클릭 리스너를 **딱 한 번만** 걸어두면 됩니다. 클릭 이벤트는 자식 → 부모 순서로
+"버블링(bubbling)"되어 올라오기 때문에, 자식 버튼을 클릭해도 부모의 리스너가 감지할 수 있습니다.
+`event.target`은 실제로 클릭된 요소이고, `.closest('.filter-btn')`은 "클릭된 지점부터 가장
+가까운 `.filter-btn` 조상(또는 자기 자신)을 찾아줘"라는 뜻입니다. 이 방식을 **이벤트 위임(event
+delegation)**이라고 하며, 요소가 동적으로 추가·삭제되는 목록(필터 버튼, 할 일 목록 등)에서 특히
+유용합니다.
 
 ---
 

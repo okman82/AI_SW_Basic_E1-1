@@ -145,6 +145,8 @@ section {
   backdrop-filter: blur(6px);
 }
 
+/* Flex 선택 이유: 가로 한 줄에 로고-메뉴-버튼을 나란히 배치하고,
+   양 끝 정렬(space-between)만 하면 되는 1차원 레이아웃이라 Grid보다 Flex가 더 간단하다. */
 .navbar {
   display: flex;
   align-items: center;
@@ -463,6 +465,9 @@ section {
   border-color: var(--color-primary);
 }
 
+/* Grid 선택 이유: 카드 개수가 가변적이고, 가로/세로 모두 맞춰 정렬해야 하는
+   2차원 레이아웃이라 Grid가 적합하다. auto-fit + minmax로 카드 개수를
+   미리 지정하지 않아도 화면 너비에 맞춰 열 개수가 자동으로 바뀐다. */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
