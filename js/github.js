@@ -4,8 +4,7 @@
    패턴: API 호출 → 로딩/성공/에러/빈 상태 변경 → 화면 업데이트
 ========================================================= */
 
-/* 본인의 GitHub 아이디로 바꾸세요. (지금은 테스트용 octocat) */
-const GITHUB_USERNAME = 'octocat';
+const GITHUB_USERNAME = 'okman82';
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=12`;
 
 const projectsContainer = document.querySelector('#projects-container');
