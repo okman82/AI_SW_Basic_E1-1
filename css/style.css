@@ -330,6 +330,30 @@ section {
   margin-bottom: 0.4rem;
 }
 
+.about-subtitle {
+  margin-top: var(--spacing-lg);
+  margin-bottom: var(--spacing-sm);
+  font-size: 1.1rem;
+}
+
+.about-learning li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.about-learning li:last-child {
+  border-bottom: none;
+}
+
+.about-period {
+  color: var(--color-text-soft);
+  font-size: 0.85rem;
+}
+
 /* =========================================================
    5. Skills
 ========================================================= */
