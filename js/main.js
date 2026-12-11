@@ -153,7 +153,6 @@ function validateField(input, errorId, validate) {
 
 function validateName(value) {
   if (!value) return { message: '이름을 입력해주세요.' };
-  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mvkrkzov';
   return { message: '' };
 }
 
