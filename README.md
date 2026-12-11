@@ -744,6 +744,6 @@ filterButtons.forEach((button) => {
 
 ## 스크린샷
 
-- 데스크톱: (스크린샷 추가 예정)
-- 모바일: (스크린샷 추가 예정)
-- 다크 모드: (스크린샷 추가 예정)
+| 데스크톱 | 모바일 | 다크 모드 |
+|---|---|---|
+| ![데스크톱 화면](images/screenshot-desktop.png) | ![모바일 화면](images/screenshot-mobile.png) | ![다크 모드 화면](images/screenshot-dark.png) |
