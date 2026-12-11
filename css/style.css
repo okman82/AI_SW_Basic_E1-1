@@ -594,6 +594,16 @@ section {
   min-height: 1.2rem;
 }
 
+.form-success.form-error {
+  color: var(--color-error);
+}
+
+.contact-form button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* =========================================================
    8. Footer
 ========================================================= */

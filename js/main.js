@@ -123,6 +123,13 @@ const nameInput = document.querySelector('#name');
 const emailInput = document.querySelector('#email');
 const messageInput = document.querySelector('#message');
 const formSuccess = document.querySelector('#form-success');
+const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+/* 보너스: 폼 실제 전송 (Formspree)
+   https://formspree.io 에서 무료 계정을 만들고 Form을 생성하면
+   "https://formspree.io/f/xxxxxxxx" 형태의 주소를 발급해줍니다.
+   그 주소를 아래 상수에 넣으면 실제로 이메일이 전송됩니다. */
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/your_form_id';
 
 // 간단한 이메일 형식 검사용 정규식
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -165,8 +172,8 @@ nameInput.addEventListener('input', () => validateField(nameInput, 'name-error',
 emailInput.addEventListener('input', () => validateField(emailInput, 'email-error', validateEmail));
 messageInput.addEventListener('input', () => validateField(messageInput, 'message-error', validateMessage));
 
-// 제출(submit) 이벤트: 기본 동작(새로고침)을 막고, 직접 검사한다
-contactForm.addEventListener('submit', (event) => {
+// 제출(submit) 이벤트: 기본 동작(새로고침)을 막고, 직접 검사한 뒤 Formspree로 전송한다
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault(); // 폼 제출 시 페이지가 새로고침되는 기본 동작 방지
 
   const isNameValid = validateField(nameInput, 'name-error', validateName);
@@ -184,6 +191,32 @@ contactForm.addEventListener('submit', (event) => {
   const { value: name } = nameInput;
   const { value: email } = emailInput;
 
-  formSuccess.textContent = `${name}님, 메시지가 전송되었습니다! (${email})`;
-  contactForm.reset();
+  // 상태: 전송 중 → 버튼 비활성화 + 텍스트 변경 (중복 클릭 방지)
+  submitBtn.disabled = true;
+  submitBtn.textContent = '전송 중...';
+  formSuccess.classList.remove('form-error');
+  formSuccess.textContent = '';
+
+  try {
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new FormData(contactForm), // name/email/message input의 name 속성 기준으로 자동 수집
+    });
+
+    if (!response.ok) {
+      throw new Error(`전송 실패: ${response.status}`);
+    }
+
+    formSuccess.textContent = `${name}님, 메시지가 전송되었습니다! (${email})`;
+    contactForm.reset();
+  } catch (error) {
+    console.error(error);
+    formSuccess.classList.add('form-error');
+    formSuccess.textContent = '메시지 전송에 실패했습니다. 잠시 후 다시 시도해주세요.';
+  } finally {
+    // 상태: 전송 완료/실패 → 버튼 원상 복구
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send';
+  }
 });

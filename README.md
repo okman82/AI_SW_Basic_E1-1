@@ -38,6 +38,7 @@ mission1-1_new/
 - GitHub API 연동 (저장소 목록을 카드로 렌더링, 로딩/에러/빈 상태 처리)
 - 프로젝트 언어별 필터링 (보너스)
 - Contact 폼 유효성 검사 (필수값, 이메일 형식, 에러 메시지 표시)
+- Contact 폼 실제 이메일 전송 (Formspree 연동, 보너스)
 
 ---
 
@@ -646,6 +647,27 @@ filterButtons.forEach((button) => {
 - `js/github.js` 상단의 `GITHUB_USERNAME`은 `okman82`로 설정되어 있어, 본인 GitHub 저장소 목록이 표시됩니다.
 - 인증 없이 호출 시 시간당 60회 호출 제한(레이트 리밋)이 있습니다. 짧은 시간 내 반복 새로고침을 피하세요.
 - 레이트 리밋 초과(403 응답) 시 에러 상태 UI("프로젝트를 불러올 수 없습니다" + 다시 시도 버튼)가 표시됩니다.
+
+## Contact 폼 실제 전송 설정 (Formspree, 보너스 과제)
+
+현재 [js/main.js](js/main.js)의 `FORMSPREE_ENDPOINT`는 `'https://formspree.io/f/your_form_id'`라는
+**아직 동작하지 않는 placeholder**입니다. 실제로 이메일이 전송되게 하려면 아래 순서대로 설정하세요.
+
+1. [formspree.io](https://formspree.io)에서 무료 계정을 직접 가입합니다. (가입/결제는 본인이 직접 진행해야 합니다)
+2. 로그인 후 "New Form"으로 폼을 하나 만들고, 메일을 받을 본인 이메일을 연결합니다.
+3. 생성된 폼의 **Endpoint 주소**(`https://formspree.io/f/abcdwxyz` 형태)를 복사합니다.
+4. `js/main.js` 상단의 아래 줄을 복사한 주소로 교체합니다.
+   ```js
+   const FORMSPREE_ENDPOINT = 'https://formspree.io/f/your_form_id'; // ← 여기를 교체
+   ```
+5. Formspree가 처음 받는 제출 1건은 "이메일 인증" 확인 메일을 보냅니다. 그 메일의 확인 링크를
+   한 번 눌러줘야, 그 다음부터 들어오는 제출 건들이 실제로 본인 메일함에 도착합니다.
+6. 저장 후 Contact 폼에서 테스트 제출을 해보고, 본인 메일함에서 수신을 확인합니다.
+
+동작 방식은 폼 제출(`submit`) 시 `fetch(FORMSPREE_ENDPOINT, { method: 'POST', body: new FormData(contactForm) })`로
+입력값을 Formspree 서버에 전송하고, 응답이 성공(`response.ok`)이면 성공 메시지를, 실패하면
+("메시지 전송에 실패했습니다") 에러 메시지를 보여주는 구조입니다. 전송 중에는 버튼이 비활성화되고
+"전송 중..."으로 바뀌어 중복 클릭을 막습니다. (무료 플랜은 월 50건까지 전송 가능)
 
 ## 실행 방법 (로컬 개발)
 
