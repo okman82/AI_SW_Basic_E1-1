@@ -129,7 +129,7 @@ const submitBtn = contactForm.querySelector('button[type="submit"]');
    https://formspree.io 에서 무료 계정을 만들고 Form을 생성하면
    "https://formspree.io/f/xxxxxxxx" 형태의 주소를 발급해줍니다.
    그 주소를 아래 상수에 넣으면 실제로 이메일이 전송됩니다. */
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/your_form_id';
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mvkrkzov';
 
 // 간단한 이메일 형식 검사용 정규식
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -153,6 +153,7 @@ function validateField(input, errorId, validate) {
 
 function validateName(value) {
   if (!value) return { message: '이름을 입력해주세요.' };
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mvkrkzov';
   return { message: '' };
 }
 
