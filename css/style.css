@@ -359,6 +359,57 @@ section {
   margin-bottom: var(--spacing-sm);
 }
 
+/* 보유 기술 스택 (카테고리별 카드) */
+.skills-stack-title {
+  margin-top: var(--spacing-lg);
+}
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md);
+}
+
+.stack-card {
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md) var(--spacing-lg);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.stack-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.stack-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--spacing-sm);
+  font-size: 1rem;
+}
+
+.stack-card h3 i {
+  color: var(--color-primary);
+}
+
+.stack-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.stack-tags li {
+  background-color: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--color-text-soft);
+}
+
 /* =========================================================
    6. Projects (Grid: auto-fit, minmax로 반응형)
 ========================================================= */
@@ -621,6 +672,10 @@ section {
 
   .skills-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .stack-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .hero-name {
