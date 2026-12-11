@@ -11,6 +11,7 @@
 - JavaScript (ES6+) (DOM API, addEventListener, fetch, async/await, Intersection Observer, localStorage)
 - GitHub REST API (`/users/{username}/repos`)
 - Font Awesome (아이콘), Google Fonts (웹폰트)
+- Formspree (Contact 폼 실제 이메일 전송, 보너스)
 
 ## 폴더 구조
 
@@ -20,11 +21,14 @@ mission1-1_new/
 ├── css/
 │   └── style.css
 ├── js/
-│   ├── main.js      # 다크모드, 햄버거 메뉴, 스크롤 UI, 폼 유효성 검사
+│   ├── main.js      # 다크모드, 햄버거 메뉴, 스크롤 UI, 폼 유효성 검사 + Formspree 전송
 │   └── github.js    # GitHub API 연동, 로딩/성공/에러/빈 상태 렌더링
 ├── images/
 │   └── profile-placeholder.svg
-└── README.md
+├── README.md
+├── PEER_REVIEW_QA.md  # 동료평가 대비 예상 질의응답 정리
+├── PROFILE.md         # GitHub 프로필 README 초안 (별도 프로필 저장소용)
+└── .gitignore
 ```
 
 ## 주요 기능
@@ -421,8 +425,14 @@ contactForm.addEventListener('submit', (event) => {
 
 - `<nav>` 안의 각 링크는 `href="#about"`처럼 해당 섹션의 `id`를 가리키는 **앵커 링크**입니다.
   클릭하면 `html { scroll-behavior: smooth; }`(CSS) 덕분에 자동으로 부드럽게 스크롤됩니다.
-- About 섹션의 프로필 이미지는 `alt="홍길동의 프로필 사진"`처럼 **의미 있는 대체 텍스트**를
-  넣었습니다. (이미지가 깨지거나 스크린리더가 읽을 때 이 텍스트가 대신 읽힙니다)
+- About 섹션의 프로필 이미지는 `alt="옥경만의 프로필 사진"`처럼 **의미 있는 대체 텍스트**를
+  넣었습니다. (이미지가 깨지거나 스크린리더가 읽을 때 이 텍스트가 대신 읽힙니다) About 안에는
+  자기소개 + 정보 목록(`about-info`) 아래로, 현재 진행 중인 교육 과정을 보여주는
+  "Currently Learning"(`about-learning`) 목록도 함께 들어있습니다.
+- Skills 섹션은 두 블록으로 나뉩니다: 미션에서 실제로 사용한 기술(HTML5/CSS3/JS/Git, `skills-grid`)과,
+  보유 기술 전체를 카테고리별로 묶은 카드(Enterprise & Backend / Database / Cloud & DevOps /
+  AI & Productivity, `stack-grid`)입니다. 후자는 기술 하나하나에 아이콘을 넣는 대신, 카테고리당
+  아이콘 1개 + 태그 목록(`stack-tags`)으로 구성해서 수십 개 기술도 깔끔하게 나열되도록 했습니다.
 - Contact 섹션의 입력창은 `<label for="email">` ↔ `<input id="email">`처럼 **id로 정확히
   매칭**해서, 라벨을 클릭해도 입력창에 포커스가 가도록 했습니다.
 - `<script src="js/github.js" defer>`, `<script src="js/main.js" defer>`처럼 **defer 속성**으로
@@ -467,6 +477,30 @@ contactForm.addEventListener('submit', (event) => {
 ```
 
 버튼/카드에 `hover` 시 살짝 떠오르는 효과와 `transition`으로 부드러운 전환을 적용했습니다.
+
+**(6) 보유 기술 스택 카드 (`.stack-card`, `.stack-tags`)**
+
+```css
+.stack-grid {
+  display: grid;
+  grid-template-columns: 1fr;            /* 모바일: 1열 */
+}
+@media (min-width: 768px) {
+  .stack-grid { grid-template-columns: repeat(2, 1fr); } /* 태블릿 이상: 2열 */
+}
+.stack-tags {
+  display: flex;
+  flex-wrap: wrap;                        /* 태그가 많아지면 자동으로 줄바꿈 */
+  gap: 0.5rem;
+}
+.stack-tags li {
+  border-radius: 999px;                   /* 알약(pill) 모양 */
+  padding: 0.3rem 0.8rem;
+}
+```
+
+기술 이름이 몇 개가 될지 미리 알 수 없기 때문에, 고정된 열 개수가 아니라 `flex-wrap`으로
+"줄이 꽉 차면 자동으로 다음 줄로 넘어가는" 태그 목록 형태로 만들었습니다.
 
 ### 3. `js/main.js` — 다크모드 · 햄버거 · 스크롤 UI · 폼 검사
 
@@ -534,7 +568,7 @@ const fadeInObserver = new IntersectionObserver((entries) => {
 }, { threshold: FADE_IN_THRESHOLD }); // 0.2
 ```
 
-**(5) 폼 유효성 검사 (상태: 각 필드의 에러 메시지)** — 정규식/preventDefault 자세한 설명은 4단계 참고
+**(5) 폼 유효성 검사 + 실제 전송 (상태: 각 필드의 에러 메시지 → 전송 중/성공/실패)**
 
 ```js
 function validateField(input, errorId, validate) {
@@ -544,18 +578,42 @@ function validateField(input, errorId, validate) {
   return !message;
 }
 
-contactForm.addEventListener('submit', (event) => {
+contactForm.addEventListener('submit', async (event) => {
   event.preventDefault(); // 기본 새로고침 동작 방지
-  const isValid = validateField(name,...) && validateField(email,...) && validateField(message,...);
+
+  const isValid = validateField(nameInput,...) && validateField(emailInput,...) && validateField(messageInput,...);
   if (!isValid) return;
+
   const { value: name } = nameInput;         // 구조분해 할당
-  formSuccess.textContent = `${name}님, 메시지가 전송되었습니다!`; // 템플릿 리터럴
-  contactForm.reset();
+  const { value: email } = emailInput;
+
+  submitBtn.disabled = true;                 // 상태: 전송 중
+  submitBtn.textContent = '전송 중...';
+
+  try {
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new FormData(contactForm),       // name/email/message를 자동 수집
+    });
+    if (!response.ok) throw new Error(`전송 실패: ${response.status}`);
+
+    formSuccess.textContent = `${name}님, 메시지가 전송되었습니다! (${email})`; // 템플릿 리터럴
+    contactForm.reset();
+  } catch (error) {
+    formSuccess.classList.add('form-error');
+    formSuccess.textContent = '메시지 전송에 실패했습니다. 잠시 후 다시 시도해주세요.';
+  } finally {
+    submitBtn.disabled = false;              // 상태: 전송 완료/실패 → 버튼 원상 복구
+    submitBtn.textContent = 'Send';
+  }
 });
 ```
 
 이메일은 정규식(`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`)으로 형식을 검사하고, `input` 이벤트로
-타이핑할 때마다 에러가 실시간으로 사라지도록 했습니다.
+타이핑할 때마다 에러가 실시간으로 사라지도록 했습니다. 유효성 검사를 통과하면 그제서야
+Formspree로 실제 전송하며, 전송 중에는 버튼을 비활성화해 중복 제출을 막습니다.
+(Formspree 연동 자세한 내용은 아래 "Contact 폼 실제 전송 설정" 참고)
 
 ### 4. `js/github.js` — GitHub API 연동
 
@@ -650,8 +708,12 @@ filterButtons.forEach((button) => {
 
 ## Contact 폼 실제 전송 설정 (Formspree, 보너스 과제)
 
-현재 [js/main.js](js/main.js)의 `FORMSPREE_ENDPOINT`는 `'https://formspree.io/f/your_form_id'`라는
-**아직 동작하지 않는 placeholder**입니다. 실제로 이메일이 전송되게 하려면 아래 순서대로 설정하세요.
+**현재 상태: 설정 완료.** [js/main.js](js/main.js)의 `FORMSPREE_ENDPOINT`에는 본인 명의로 발급받은
+실제 Formspree 주소(`https://formspree.io/f/mvkrkzov`)가 들어있어, Contact 폼에서 제출하면
+실제로 이메일이 전송됩니다. (테스트 제출 → 200 OK 응답 → 성공 메시지 표시까지 확인함)
+
+아래는 이 값을 처음 설정했던 절차이며, 이 프로젝트를 복제해서 본인 메일함으로 받고 싶을 때
+참고하는 **일반 가이드**입니다.
 
 1. [formspree.io](https://formspree.io)에서 무료 계정을 직접 가입합니다. (가입/결제는 본인이 직접 진행해야 합니다)
 2. 로그인 후 "New Form"으로 폼을 하나 만들고, 메일을 받을 본인 이메일을 연결합니다.
