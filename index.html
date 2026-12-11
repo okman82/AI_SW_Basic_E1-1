@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Portfolio</title>
+
+  <!-- 외부 스타일시트 연결 -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- 아이콘 폰트 (Font Awesome) - 외부 라이브러리가 아니라 아이콘 폰트라 허용됨 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- 웹 폰트 (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ================= Header / Navigation ================= -->
+  <header id="header">
+    <nav class="navbar">
+      <a href="#home" class="logo">My<span>Portfolio</span></a>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="#home" class="nav-link">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#projects" class="nav-link">Projects</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <!-- 다크모드 토글 버튼 -->
+        <button id="theme-toggle" class="icon-btn" aria-label="다크 모드 전환">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- 모바일 햄버거 버튼 -->
+        <button id="hamburger" class="hamburger" aria-label="메뉴 열기">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ================= Hero Section ================= -->
+    <section id="home" class="hero">
+      <div class="hero-content fade-in">
+        <p class="hero-greeting">Hello, I am</p>
+        <h1 class="hero-name">홍길동<span class="dot">.</span></h1>
+        <p class="hero-role">Front-End Developer / Web Builder</p>
+        <p class="hero-desc">
+          HTML, CSS, JavaScript로 웹의 동작 원리를 하나씩 배워나가는 개발자입니다.
+          (※ 이름/소개는 임시 placeholder입니다. 자유롭게 수정하세요.)
+        </p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="#contact" class="btn btn-outline">Contact</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= About Section ================= -->
+    <section id="about" class="about">
+      <h2 class="section-title fade-in">About Me</h2>
+
+      <article class="about-content">
+        <div class="about-photo fade-in">
+          <img src="images/profile-placeholder.svg" alt="홍길동의 프로필 사진" />
+        </div>
+
+        <div class="about-text fade-in">
+          <h3>안녕하세요, 저는 홍길동입니다.</h3>
+          <p>
+            웹이 동작하는 원리(이벤트 → 상태 변경 → 화면 업데이트)를 이해하는 것을 목표로
+            공부하고 있는 주니어 개발자입니다. 아래 소개 내용은 예시 텍스트이니 본인의 이야기로
+            자유롭게 바꿔주세요.
+          </p>
+          <ul class="about-info">
+            <li><strong>이름</strong> 홍길동 (placeholder)</li>
+            <li><strong>이메일</strong> example@email.com</li>
+            <li><strong>관심분야</strong> 웹 프론트엔드, UI/UX</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= Skills Section ================= -->
+    <section id="skills" class="skills">
+      <h2 class="section-title fade-in">Skills</h2>
+
+      <div class="skills-grid">
+        <div class="skill-card fade-in">
+          <i class="fa-brands fa-html5"></i>
+          <h3>HTML5</h3>
+        </div>
+        <div class="skill-card fade-in">
+          <i class="fa-brands fa-css3-alt"></i>
+          <h3>CSS3</h3>
+        </div>
+        <div class="skill-card fade-in">
+          <i class="fa-brands fa-js"></i>
+          <h3>JavaScript</h3>
+        </div>
+        <div class="skill-card fade-in">
+          <i class="fa-brands fa-git-alt"></i>
+          <h3>Git / GitHub</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Projects Section (GitHub API) ================= -->
+    <section id="projects" class="projects">
+      <h2 class="section-title fade-in">Projects</h2>
+      <p class="section-sub fade-in">GitHub API로 가져온 저장소 목록입니다.</p>
+
+      <!-- 언어 필터 버튼 (보너스 과제) -->
+      <div class="filter-bar fade-in" id="filter-bar"></div>
+
+      <!-- 상태에 따라 내용이 바뀌는 영역 -->
+      <div id="projects-container" class="projects-grid" aria-live="polite">
+        <!-- 로딩 / 에러 / 빈 상태 / 카드 목록이 JS에 의해 여기에 렌더링됩니다 -->
+      </div>
+    </section>
+
+    <!-- ================= Contact Section ================= -->
+    <section id="contact" class="contact">
+      <h2 class="section-title fade-in">Contact</h2>
+      <p class="section-sub fade-in">궁금한 점이나 제안이 있다면 메시지를 남겨주세요.</p>
+
+      <form id="contact-form" class="contact-form fade-in" novalidate>
+        <div class="form-group">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" placeholder="이름을 입력하세요" />
+          <span class="error-message" id="name-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">이메일</label>
+          <input type="text" id="email" name="email" placeholder="example@email.com" />
+          <span class="error-message" id="email-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" rows="5" placeholder="내용을 입력하세요"></textarea>
+          <span class="error-message" id="message-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Send</button>
+
+        <p class="form-success" id="form-success" role="status"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="footer">
+    <p>&copy; 2026 Hong Gildong. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <i class="fa-brands fa-github"></i>
+      </a>
+      <a href="https://linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <i class="fa-brands fa-linkedin"></i>
+      </a>
+    </div>
+  </footer>
+
+  <!-- 맨 위로 이동 버튼 -->
+  <button id="scroll-top" class="scroll-top-btn" aria-label="맨 위로 이동">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- JavaScript 파일: defer로 연결 (HTML 파싱 후 실행) -->
+  <script src="js/github.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
