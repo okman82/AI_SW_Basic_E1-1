@@ -740,7 +740,7 @@ filterButtons.forEach((button) => {
 ## 배포 URL
 
 - GitHub 저장소: https://github.com/okman82/AI_SW_Basic_E1-1
-- 배포된 사이트(GitHub Pages): (배포 후 이곳에 URL을 적어주세요)
+- 배포된 사이트(GitHub Pages): https://okman82.github.io/AI_SW_Basic_E1-1/
 
 ## 스크린샷
 
