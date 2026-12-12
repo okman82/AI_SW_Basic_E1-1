@@ -24,7 +24,9 @@ mission1-1_new/
 │   ├── main.js      # 다크모드, 햄버거 메뉴, 스크롤 UI, 폼 유효성 검사 + Formspree 전송
 │   └── github.js    # GitHub API 연동, 로딩/성공/에러/빈 상태 렌더링
 ├── images/
-│   └── profile-placeholder.svg
+│   ├── screenshot-desktop.png
+│   ├── screenshot-mobile.png
+│   └── screenshot-dark.png
 ├── README.md
 ├── PEER_REVIEW_QA.md  # 동료평가 대비 예상 질의응답 정리
 ├── PROFILE.md         # GitHub 프로필 README 초안 (별도 프로필 저장소용)
@@ -416,7 +418,7 @@ contactForm.addEventListener('submit', (event) => {
 
 <main>
   <section id="home" class="hero">...</section>       <!-- 인사말 + CTA 버튼 -->
-  <section id="about" class="about">...</section>      <!-- 자기소개 + 프로필 사진 -->
+  <section id="about" class="about">...</section>      <!-- 자기소개 -->
   <section id="skills" class="skills">...</section>    <!-- 기술 스택 -->
   <section id="projects" class="projects">...</section><!-- GitHub API 카드 -->
   <section id="contact" class="contact">...</section>  <!-- 문의 폼 -->
@@ -432,9 +434,7 @@ contactForm.addEventListener('submit', (event) => {
 
 - `<nav>` 안의 각 링크는 `href="#about"`처럼 해당 섹션의 `id`를 가리키는 **앵커 링크**입니다.
   클릭하면 `html { scroll-behavior: smooth; }`(CSS) 덕분에 자동으로 부드럽게 스크롤됩니다.
-- About 섹션의 프로필 이미지는 `alt="옥경만의 프로필 사진"`처럼 **의미 있는 대체 텍스트**를
-  넣었습니다. (이미지가 깨지거나 스크린리더가 읽을 때 이 텍스트가 대신 읽힙니다) About 안에는
-  자기소개 + 정보 목록(`about-info`) 아래로, 현재 진행 중인 교육 과정을 보여주는
+- About 안에는 자기소개 + 정보 목록(`about-info`) 아래로, 현재 진행 중인 교육 과정을 보여주는
   "Currently Learning"(`about-learning`) 목록도 함께 들어있습니다.
 - Skills 섹션은 두 블록으로 나뉩니다: 미션에서 실제로 사용한 기술(HTML5/CSS3/JS/Git, `skills-grid`)과,
   보유 기술 전체를 카테고리별로 묶은 카드(Enterprise & Backend / Database / Cloud & DevOps /

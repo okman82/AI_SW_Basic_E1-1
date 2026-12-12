@@ -307,14 +307,6 @@ section {
   gap: var(--spacing-lg);
 }
 
-.about-photo img {
-  width: 220px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 50%;
-  box-shadow: var(--shadow);
-}
-
 .about-text {
   text-align: center;
 }
