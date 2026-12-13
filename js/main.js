@@ -100,7 +100,24 @@ scrollTopBtn.addEventListener('click', () => {
 });
 
 /* =========================================================
-   4. 스크롤 애니메이션 (Intersection Observer)
+   4. 타이핑 효과 (Hero 섹션)
+   - Hero의 역할 문구를 타자기처럼 한 글자씩 보여준다
+========================================================= */
+const typingText = document.querySelector('#typing-text');
+const HERO_ROLE_TEXT = 'Developer · AI Builder';
+const TYPING_SPEED = 100; // 한 글자당 ms
+
+// 재귀적으로 한 글자씩 textContent에 추가 (다 쓰면 멈춤)
+function typeText(text, index = 0) {
+  if (index >= text.length) return;
+  typingText.textContent += text.charAt(index);
+  setTimeout(() => typeText(text, index + 1), TYPING_SPEED);
+}
+
+typeText(HERO_ROLE_TEXT);
+
+/* =========================================================
+   5. 스크롤 애니메이션 (Intersection Observer)
    - .fade-in 요소가 화면에 보이면 .visible 클래스를 추가
 ========================================================= */
 const fadeInTargets = document.querySelectorAll('.fade-in');
@@ -120,7 +137,7 @@ const fadeInObserver = new IntersectionObserver(
 fadeInTargets.forEach((target) => fadeInObserver.observe(target));
 
 /* =========================================================
-   5. 문의 폼 유효성 검사
+   6. 문의 폼 유효성 검사
    상태: { name, email, message } 각각의 에러 메시지
 ========================================================= */
 
