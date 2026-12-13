@@ -261,6 +261,16 @@ section {
   justify-content: center;
   text-align: center;
   padding-top: 5rem;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.6)),
+    url('../images/Structural_Tenderness_Wallpaper_Light_3840x2160.png');
+  background-size: cover;
+  background-position: center;
+}
+
+/* 다크 모드에서는 같은 그림의 다크 버전으로 교체 (크기/위치는 그대로) */
+[data-theme='dark'] .hero {
+  background-image: linear-gradient(180deg, rgba(18, 18, 32, 0.25), rgba(18, 18, 32, 0.65)),
+    url('../images/Structural_Tenderness_Wallpaper_3840x2160.png');
 }
 
 .hero-greeting {
