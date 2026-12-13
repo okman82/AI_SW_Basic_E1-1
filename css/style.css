@@ -255,22 +255,61 @@ section {
    3. Hero
 ========================================================= */
 .hero {
+  position: relative;
+  overflow: hidden;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   padding-top: 5rem;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.6)),
-    url('../images/Structural_Tenderness_Wallpaper_Light_3840x2160.png');
-  background-size: cover;
-  background-position: center;
 }
 
-/* 다크 모드에서는 같은 그림의 다크 버전으로 교체 (크기/위치는 그대로) */
-[data-theme='dark'] .hero {
-  background-image: linear-gradient(180deg, rgba(18, 18, 32, 0.25), rgba(18, 18, 32, 0.65)),
-    url('../images/Structural_Tenderness_Wallpaper_3840x2160.png');
+/* 배경의 인공신경망 그래픽: 레이어별 노드를 전부 연결한 feedforward 네트워크 모양 */
+.hero-network {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-network-lines line {
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  opacity: 0.08;
+}
+
+.hero-network-nodes circle {
+  fill: var(--color-primary);
+  opacity: 0.35;
+  animation: node-pulse 3s ease-in-out infinite;
+}
+
+/* 다크 모드는 배경이 더 어두워서 선·노드를 조금 더 또렷하게 */
+[data-theme='dark'] .hero-network-lines line {
+  opacity: 0.18;
+}
+
+[data-theme='dark'] .hero-network-nodes circle {
+  opacity: 0.55;
+}
+
+@keyframes node-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-network-nodes circle {
+    animation: none;
+  }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-greeting {
